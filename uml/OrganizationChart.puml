@@ -1,0 +1,77 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+interface UnitIF {
+  +print() : void
+  +add(unit : UnitIF) : void
+  +remove(unit : UnitIF) : void
+  +getName() : String
+  +setLevel(level : int) : void
+  +getLevel() : int
+}
+
+abstract class Unit {
+  -level : int
+  +setLevel(level : int) : void
+  +getLevel() : int
+  #indent() : String
+  +add(unit : UnitIF) : void
+  +remove(unit : UnitIF) : void
+}
+
+class Person {
+  -fullName : String
+  -role : String
+  +getName() : String
+  +print() : void
+}
+
+class Group {
+  -groupName : String
+  -bossName : String
+  -children : List<UnitIF>
+  +getName() : String
+  +add(unit : UnitIF) : void
+  +remove(unit : UnitIF) : void
+  +print() : void
+  +findGroupByName(name : String) : Group
+  +removePersonByName(personName : String) : boolean
+}
+
+class OrganizationFactory {
+  +buildHardCodedOrganization() : Group
+}
+
+class InputValidators {
+  {static} -PERSON_NAME : Pattern
+  {static} +validatePersonName(name : String) : void
+}
+
+class Main {
+  {static} -organizationRoot : Group
+  +main(args : String[]) : void
+}
+
+' Custom exceptions
+class InvalidMenuChoiceException
+class OrganizationNotCreatedException
+class GroupNotFoundException
+class InvalidPersonNameException
+class PersonNotFoundException
+
+UnitIF <|.. Unit
+Unit <|-- Person
+Unit <|-- Group
+Group "1" o-- "0..*" UnitIF : children
+
+Main ..> OrganizationFactory : creates
+Main ..> Group : uses
+Main ..> InputValidators : validates
+
+InvalidMenuChoiceException -|> Exception
+OrganizationNotCreatedException -|> Exception
+GroupNotFoundException -|> Exception
+InvalidPersonNameException -|> Exception
+PersonNotFoundException -|> Exception
+
+@enduml
